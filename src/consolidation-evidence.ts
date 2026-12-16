@@ -1,6 +1,9 @@
 /** Deterministic, compact model-facing projection of one logical Session log. */
 
-import { foldSurface } from '@deepseek-ai/dsh-session'
+import * as session from '@deepseek-ai/dsh-session'
+
+// DSH 0.2 predates the store package; 0.3 removed the named export from session.
+const foldSurface = session.foldSurface ?? (await import('@deepseek-ai/dsh-session-store')).foldSurface
 
 export const MAX_INLINE_CODE_BLOCK_BYTES = 4_096
 
@@ -80,7 +83,7 @@ function effectiveSurfaceNodes(events: readonly Record<string, unknown>[]): Set<
   if (surfaceEvents.every(event => event.surfaceOp === undefined)) {
     return new Set(surfaceEvents.map(event => event.seq as number))
   }
-  const folded = foldSurface(events as never[])
+  const folded = foldSurface(events)
   return new Set(folded.nodes)
 }
 

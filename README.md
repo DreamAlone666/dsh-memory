@@ -95,7 +95,7 @@ Memory 会作为 DSH Settings 中的独立栏目出现：
 
 ### 环境要求
 
-- 已安装 DeepSeek Harness，并且 `dsh web` 可以正常启动。
+- DeepSeek Harness `^0.2.2-rc.5 || ^0.3.0-rc.2`，并且 `dsh web` 可以正常启动。
 - 从源码构建还需要 Node.js `^22.19.0 || >=24.0.0` 和 pnpm。
 
 ### npm 安装
@@ -106,9 +106,7 @@ Memory 会作为 DSH Settings 中的独立栏目出现：
 dsh plugin --profile web add @hr98w/dsh-memory
 ```
 
-安装完成后请完全重启 `dsh web`。
-
-插件适配 DSH 0.2.x 的 Web Connection、RPC 与 Session persistence 接口；从 0.1.4 或更早版本更新后必须完全重启 Web，不能只刷新页面。
+安装或升级后请完全重启 `dsh web`。`0.1.5` 不支持 DSH 0.3；如果 npm 仍是该版本，请从源码安装。
 
 ### 从源码安装
 
@@ -117,10 +115,10 @@ dsh plugin --profile web add @hr98w/dsh-memory
 ```sh
 pnpm install
 pnpm run build
-dsh plugin --profile web add .
+dsh plugin --profile web add "link:$PWD"
 ```
 
-然后完全重启 `dsh web`。Bundle 层和 Host ESM 入口在启动时加载，仅刷新浏览器不会应用 Host 代码变化。
+保留源码目录，然后完全重启 `dsh web`。Bundle 层和 Host ESM 入口在启动时加载，仅刷新浏览器不会应用 Host 代码变化。
 
 ## 开始使用
 

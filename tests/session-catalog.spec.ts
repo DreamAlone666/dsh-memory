@@ -101,29 +101,28 @@ describe('Session candidate catalog', () => {
     })
   })
 
-  it('reads live and cold titles from projection cuts without loading Session logs', async () => {
+  it.each(['0.2', '0.3'])('reads live and cold titles using DSH %s without loading Session logs', async (version) => {
     const memory = store()
     const live = snapshot('live', 'source:a', 2, '/work/project-alpha')
     const cold = snapshot('cold', 'source:b', 1, '/work/project-alpha')
     const liveSession = { id: 'live' }
+    function readLive(session: unknown, keys: readonly string[]) {
+      expect(session).toBe(liveSession)
+      expect(keys).toEqual(['title'])
+      return { values: { title: 'Live memory architecture' } }
+    }
+    function readCold(header: MemorySessionSnapshot['header'], keys: readonly string[]) {
+      expect(header).toBe(cold.header)
+      expect(keys).toEqual(['title'])
+      return { values: { title: 'Cold memory architecture' } }
+    }
     const catalog = new SessionCatalog(memory, {
       async listSnapshots() { return [live, cold] },
     }, {
       get(id) { return id === 'live' ? { session: liveSession } : undefined },
-    }, undefined, () => ({
-      live: {
-        snapshot(session) {
-          expect(session).toBe(liveSession)
-          return { values: { title: 'Live memory architecture' } }
-        },
-      },
-      cached: {
-        cachedSnapshot(header) {
-          expect(header).toBe(cold.header)
-          return { values: { title: 'Cold memory architecture' } }
-        },
-      },
-    }))
+    }, undefined, () => version === '0.2'
+      ? { live: { snapshot: readLive }, cached: { cachedSnapshot: readCold } }
+      : { live: { getProjections: readLive, getProjectionsFromCache: readCold } })
 
     await expect(catalog.list()).resolves.toMatchObject({ sessions: [
       { sessionId: 'live', title: 'Live memory architecture', reason: 'live' },
@@ -131,21 +130,30 @@ describe('Session candidate catalog', () => {
     ] })
   })
 
-  it('fails soft when a cached title projection is absent or invalid', async () => {
+  it('discards stopped live titles and missing, failed or invalid cached titles', async () => {
+    const live = snapshot('live', 'source:d', 4, '/work/project-alpha')
+    const missing = snapshot('missing', 'source:c', 3, '/work/project-alpha')
     const invalid = snapshot('invalid', 'source:a', 2, '/work/project-alpha')
     const failed = snapshot('failed', 'source:b', 1, '/work/project-alpha')
     const catalog = new SessionCatalog(store(), {
-      async listSnapshots() { return [invalid, failed] },
-    }, { get() { return undefined } }, undefined, () => ({
-      cached: {
-        cachedSnapshot(header) {
+      async listSnapshots() { return [live, missing, invalid, failed] },
+    }, { get(id) { return id === 'live' ? { session: {} } : undefined } }, undefined, () => ({
+      live: {
+        getProjections() {
+          return { values: { title: 'Stale prefix' }, meta: { title: { error: true } } }
+        },
+        getProjectionsFromCache(header) {
           if (header.id === 'failed') throw new Error('cache unavailable')
-          return { values: { title: 'bad\ntitle' } }
+          if (header.id === 'missing') return undefined
+          return { values: { title: 'bad\ntitle' }, meta: {} }
         },
       },
+      cached: { cachedSnapshot() { return { values: { title: 'Do not retry a cache miss' } } } },
     }))
 
     await expect(catalog.list()).resolves.toMatchObject({ sessions: [
+      { sessionId: 'live', title: null, eligible: false },
+      { sessionId: 'missing', title: null, eligible: true },
       { sessionId: 'invalid', title: null },
       { sessionId: 'failed', title: null },
     ] })

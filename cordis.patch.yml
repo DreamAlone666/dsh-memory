@@ -1,7 +1,6 @@
 # dsh-memory contributes one Host plugin; its browser half is discovered through dsh.client.
-# The standard DSH Web Connection row reads `webStartup` for its config and still accesses
-# `webServer` from its own provider context to register generic RPC channels; keep both
-# provider dependencies. Module-level dependencies such as `credentials` still merge.
+# DSH 0.2 needs webServer on the Connection provider for generic RPC registration.
+# Preserve webStartup for the standard Web row's trustedHosts configuration.
 - id: connection
   name: '@deepseek-ai/dsh-client-connection'
   inject: [webStartup, webServer]

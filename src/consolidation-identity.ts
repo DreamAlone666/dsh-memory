@@ -1,5 +1,8 @@
 /** Stable identities shared by consolidation storage, RPC, workers, and catalogs. */
 
+/** Matches DSH's v3-to-v4 migration of { kind: 'plugin', plugin: 'dsh-memory' }. */
+export const WORKER_MESSAGE_KIND = 'plugin:dsh-memory'
+
 export const REVIEW_ID_PATTERN = /^review-[a-f0-9]{64}$/u
 const WORKER_SESSION_ID_PATTERN = /^session-memory-review-[a-f0-9]{64}-attempt-[1-9][0-9]*$/u
 

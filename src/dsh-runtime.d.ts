@@ -5,14 +5,18 @@ declare module '@deepseek-ai/dsh-agent' {
 declare module '@deepseek-ai/dsh-llm' {
   export function createUserMessage(input: {
     content: Array<{ type: 'text'; text: string }>
-    source: { kind: 'plugin'; plugin: string }
+    source: { kind: 'plugin:dsh-memory' }
   }): unknown
 }
 
 declare module '@deepseek-ai/dsh-session' {
   export type SessionId = string & { readonly __sessionId: unique symbol }
   export function SessionId(value: string): SessionId
-  export function foldSurface(events: readonly unknown[]): { nodes: number[] }
+  export const foldSurface: typeof import('@deepseek-ai/dsh-session-store').foldSurface | undefined
+}
+
+declare module '@deepseek-ai/dsh-session-store' {
+  export function foldSurface(events: readonly unknown[]): { readonly nodes: readonly number[] }
 }
 
 declare module '@deepseek-ai/schemastery' {

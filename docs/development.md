@@ -47,7 +47,18 @@ node --experimental-transform-types scripts/check-memory-concurrency.mjs
 
 ### Web 安装
 
-验证 Connection 兼容补丁（需要已安装依赖的 DSH 源码仓库；不读取用户 profile、不调用模型）：
+验证 DSH 兼容性（需要可用的 `dsh`、pnpm 和满足目标 DSH 要求的 Node.js）：
+
+```sh
+pnpm run build
+node scripts/check-dsh-compat.mjs
+# 或指定另一版可执行文件
+node scripts/check-dsh-compat.mjs /absolute/path/to/dsh
+```
+
+分别用 `0.2.2-rc.5` 和 `0.3.0-rc.2` 执行。脚本使用临时 `DSH_HOME` 和随机回环端口，链接本仓库及测试夹具，验证配置、启动清单、Client 资源、热/冷标题与整理资格。离线模型只接受 `memory_review_propose`，返回 `no-change`；worker 释放后使用只读持久化句柄回放提案，不调用外部模型。测试夹具不随 npm 包发布。
+
+单独验证旧版 Connection 兼容补丁（需要已安装依赖的 DSH 0.2.2 源码仓库；不读取用户 profile、不调用模型）：
 
 ```sh
 pnpm run build
@@ -58,7 +69,7 @@ node scripts/check-memory-rpc.mjs /absolute/path/to/deepseek-harness
 
 ```sh
 pnpm run build
-dsh plugin --profile web add /absolute/path/to/dsh-memory
+dsh plugin --profile web add link:/absolute/path/to/dsh-memory
 dsh --profile web --dump-config
 dsh web --no-open
 ```
@@ -68,7 +79,7 @@ dsh web --no-open
 1. dump config 包含 `id: dsh-memory`，且 `connection` row 的 `inject` 同时包含 `webStartup` 与 `webServer`；
 2. Web boot 打印访问 URL，且没有 `startup failed`、`plugin tree failed to load` 或 missing-service 列表；
 3. `__DSH_BOOT__` 包含 `@hr98w/dsh-memory` Client；
-4. 启动页插件清单中的 `/plugins/@hr98w/dsh-memory/client.js?rev=...` 返回 Browser bundle，而不是 SPA fallback；
+4. 启动页插件清单中 `@hr98w/dsh-memory` 的 `url` 返回 Browser bundle，而不是 SPA fallback；
 5. Settings 导航出现 Memory，页面显示“已启用”和根目录，而不是 `transport failure ... HTTP 405`；
 6. Global 保存后 revision 变化，旧页面保存得到 conflict；
 7. Headless 不包含 `connection` 时仍能加载 Prompt 和 Tool。

@@ -59,16 +59,19 @@ export interface MemorySessionSnapshotPersistence {
 /** Client-visible Session projection cut used for zero-log-read list decoration. */
 export interface MemorySessionProjectionSnapshot {
   readonly values: Readonly<Record<string, unknown>>
+  readonly meta?: { readonly title?: { readonly error: boolean } }
 }
 
-/** Live Session projection registry face used by the candidate catalog. */
+/** Title-only reads from live Sessions and identity-checked persisted state. */
 export interface MemorySessionProjections {
-  snapshot(session: unknown): MemorySessionProjectionSnapshot
+  getProjections?(session: unknown, keys: readonly ['title']): MemorySessionProjectionSnapshot
+  getProjectionsFromCache?(header: MemorySessionSnapshot['header'], keys: readonly ['title']): MemorySessionProjectionSnapshot | undefined
+  snapshot?(session: unknown, keys: readonly ['title']): MemorySessionProjectionSnapshot
 }
 
-/** Durable cold Session projection cache face used by the candidate catalog. */
+/** DSH 0.2 exposes cold reads on a separate service. */
 export interface MemorySessionProjectionCache {
-  cachedSnapshot(header: MemorySessionSnapshot['header']): MemorySessionProjectionSnapshot | undefined
+  cachedSnapshot?(header: MemorySessionSnapshot['header'], keys: readonly ['title']): MemorySessionProjectionSnapshot | undefined
 }
 
 /** Immutable logical Session view returned by the persistence service. */

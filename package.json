@@ -66,7 +66,8 @@
     "prepack": "pnpm run check"
   },
   "engines": {
-    "node": "^22.19.0 || >=24.0.0"
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": "^0.2.2-rc.5 || ^0.3.0-rc.2"
   },
   "publishConfig": {
     "access": "public"
@@ -76,13 +77,27 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "react": "^18.2.0"
+    "@deepseek-ai/dsh-agent": "^0.2.2-rc.5 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-llm": "^0.2.2-rc.5 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-session": "^0.2.2-rc.5 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-store": "^0.2.3-alpha.4 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-tools": "^0.2.2-rc.5 || ^0.3.0-rc.2",
+    "@deepseek-ai/schemastery": "^3.19.0",
+    "react": "^18.2.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-agent": { "optional": true },
+    "@deepseek-ai/dsh-llm": { "optional": true },
+    "@deepseek-ai/dsh-session": { "optional": true },
+    "@deepseek-ai/dsh-session-store": { "optional": true },
+    "@deepseek-ai/dsh-tools": { "optional": true },
+    "@deepseek-ai/schemastery": { "optional": true }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/cordis": "^4.2.0",
     "@types/node": "^22.0.0",
-    "@types/react": "~18.3.1",
-    "react": "^18.2.0",
+    "@types/react": "~19.3.0",
+    "react": "^19.3.1",
     "tsdown": "^0.22.2",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"

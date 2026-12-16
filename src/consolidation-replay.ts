@@ -2,6 +2,7 @@
 
 import { parseConsolidationProposal, type ConsolidationProposalPlan } from './consolidation-proposal.ts'
 import type { ConsolidationReceipt } from './consolidation-receipt.ts'
+import { WORKER_MESSAGE_KIND } from './consolidation-identity.ts'
 import { CONSOLIDATION_PROPOSAL_TOOL } from './consolidation-worker.ts'
 import type { MemorySessionPersistence } from './host-contracts.ts'
 import { globalMemoryViewOf, workspaceMemoryViewOf, type WorkspaceMemory, type WorkspaceMemoryView } from './memory-store.ts'
@@ -79,7 +80,9 @@ function replayEvidence(events: readonly unknown[]): Record<string, unknown> {
     if (record?.type !== 'user/message') return []
     const data = eventRecord(record.data)
     const source = eventRecord(data?.source)
-    if (source?.kind !== 'plugin' || source.plugin !== 'dsh-memory' || !Array.isArray(data?.content)) return []
+    const fromWorker = source?.kind === WORKER_MESSAGE_KIND
+      || (source?.kind === 'plugin' && source.plugin === 'dsh-memory')
+    if (!fromWorker || !Array.isArray(data?.content)) return []
     const texts = data.content.flatMap((block) => {
       const content = eventRecord(block)
       return content?.type === 'text' && typeof content.text === 'string' ? [content.text] : []

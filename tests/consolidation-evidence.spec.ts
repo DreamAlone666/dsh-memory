@@ -90,7 +90,7 @@ describe('consolidation evidence projection', () => {
       {
         seq: 2,
         type: 'user/message',
-        surfaceOp: { op: 'replace', start: 0, end: 1 },
+        surfaceOp: { op: 'replace', startSeq: 0, endSeq: 1 },
         sourceEventSeqs: [0, 1],
         data: {
           source: { kind: 'plugin', plugin: 'compact' },

@@ -95,7 +95,7 @@ Memory appears as a dedicated section in DSH Settings:
 
 ### Requirements
 
-- DeepSeek Harness installed and a working `dsh web` command.
+- DeepSeek Harness `^0.2.2-rc.5 || ^0.3.0-rc.2` and a working `dsh web` command.
 - Building from source also requires Node.js `^22.19.0 || >=24.0.0` and pnpm.
 
 ### Install from npm
@@ -106,9 +106,7 @@ Install from npm:
 dsh plugin --profile web add @hr98w/dsh-memory
 ```
 
-Restart `dsh web` completely after installation.
-
-The plugin targets the DSH 0.2.x Web Connection, RPC, and Session persistence APIs. After updating from 0.1.4 or earlier, fully restart Web; refreshing the page alone is not enough.
+Fully restart `dsh web` after installing or updating. Version `0.1.5` does not support DSH 0.3; if npm still serves that version, install from source instead.
 
 ### Install from source
 
@@ -117,7 +115,7 @@ After cloning the repository, run these commands from its root:
 ```sh
 pnpm install
 pnpm run build
-dsh plugin --profile web add .
+dsh plugin --profile web add "link:$PWD"
 ```
 
 Then restart `dsh web` completely. Bundle composition and the Host ESM entry are loaded at process startup; refreshing the Browser does not apply Host code changes.

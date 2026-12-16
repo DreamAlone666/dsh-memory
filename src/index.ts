@@ -189,7 +189,7 @@ export function apply(ctx: Context, config: Config = {}): void {
       return () => {
         if (sessionProjections === projectionCtx.sessionProjections) sessionProjections = undefined
       }
-    }, 'dsh-memory: live Session title projections')
+    }, 'dsh-memory: Session title projections')
   })
 
   ctx.inject(['sessionProjectionCache'], (projectionCtx) => {

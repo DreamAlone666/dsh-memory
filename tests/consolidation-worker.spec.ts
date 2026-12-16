@@ -218,6 +218,10 @@ describe('SessionConsolidationWorker', () => {
       plan: { proposal: { outcome: 'changes', changes: [{ action: 'put' }] }, preview: { changed: true } },
     })
     expect(host.modelRequests).toBe(1)
+    expect(host.messages).toMatchObject([
+      { source: { kind: 'plugin:dsh-memory' } },
+      { source: { kind: 'plugin:dsh-memory' } },
+    ])
     expect(host.createOptions).toMatchObject([{
       meta: { cwd: '/work/memory-consolidation' },
       agentOptions: { provider: 'deepseek-official', model: 'deepseek-v4-flash', maxTokens: 2048 },

@@ -7,7 +7,7 @@ import { SessionId, type SessionId as DshSessionId } from '@deepseek-ai/dsh-sess
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import type { ConsolidationProposalPlan } from './consolidation-proposal.ts'
 import type { ConsolidationDebugStore } from './consolidation-debug.ts'
-import { workerSessionIdOf } from './consolidation-identity.ts'
+import { WORKER_MESSAGE_KIND, workerSessionIdOf } from './consolidation-identity.ts'
 import type { SessionConsolidationInput, SessionConsolidator } from './session-consolidator.ts'
 import type { ConsolidationWorkspacePlacement, PreparedConsolidationWorkspace } from './consolidation-workspace.ts'
 
@@ -302,11 +302,11 @@ export class SessionConsolidationWorker {
       operationSignal.throwIfAborted()
       handle.agent.inject(createUserMessage({
         content: [{ type: 'text', text: renderedInput }],
-        source: { kind: 'plugin', plugin: 'dsh-memory' },
+        source: { kind: WORKER_MESSAGE_KIND },
       }))
       handle.agent.followup(createUserMessage({
         content: [{ type: 'text', text: WORKER_TASK }],
-        source: { kind: 'plugin', plugin: 'dsh-memory' },
+        source: { kind: WORKER_MESSAGE_KIND },
       }))
       await handle.agent.whenIdle()
       operationSignal.throwIfAborted()

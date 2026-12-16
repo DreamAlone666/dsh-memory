@@ -95,15 +95,13 @@ describe('Host Cordis composition', () => {
       },
     })
     ctx.provide('sessionProjections', {
-      snapshot(session: unknown) {
+      getProjections(session: unknown) {
         expect(session).toBe(liveSession)
-        return { values: { title: 'Live memory review' } }
+        return { values: { title: 'Live memory review' }, meta: {} }
       },
-    })
-    ctx.provide('sessionProjectionCache', {
-      cachedSnapshot(header: { id: string }) {
+      getProjectionsFromCache(header: { id: string }) {
         expect(header.id).toBe('session-eligible')
-        return { values: { title: 'Eligible memory review' } }
+        return { values: { title: 'Eligible memory review' }, meta: {} }
       },
     })
     ctx.provide('llm', {

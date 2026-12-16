@@ -5,6 +5,7 @@ import type { ConsolidationReceipt, ConsolidationReceiptStore } from './consolid
 import type {
   MemoryAgentRegistry,
   MemorySessionProjectionCache,
+  MemorySessionProjectionSnapshot,
   MemorySessionProjections,
   MemorySessionSnapshot,
   MemorySessionSnapshotPersistence,
@@ -90,11 +91,18 @@ export class SessionCatalog {
 
   private readTitle(snapshot: MemorySessionSnapshot): string | null {
     try {
-      const projections = this.getProjections()
+      const { live: registry, cached } = this.getProjections()
       const liveSession = this.agents.get(snapshot.header.id)?.session
-      const cut = liveSession !== undefined
-        ? projections.live?.snapshot(liveSession)
-        : projections.cached?.cachedSnapshot(snapshot.header)
+      let cut: MemorySessionProjectionSnapshot | undefined
+      if (liveSession !== undefined) {
+        const read = registry?.getProjections ?? registry?.snapshot
+        cut = read?.call(registry, liveSession, ['title'])
+      } else if (registry?.getProjectionsFromCache !== undefined) {
+        cut = registry.getProjectionsFromCache(snapshot.header, ['title'])
+      } else {
+        cut = cached?.cachedSnapshot?.(snapshot.header, ['title'])
+      }
+      if (cut?.meta?.title?.error) return null
       const title = cut?.values.title
       return typeof title === 'string' && title.trim() !== '' && !/[\r\n]/u.test(title) ? title : null
     } catch {
